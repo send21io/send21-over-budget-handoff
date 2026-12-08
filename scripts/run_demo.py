@@ -56,12 +56,12 @@ def main() -> int:
     if run["status"] != "done":
         if cfg.mode == "mock":
             time.sleep(a.auto_sign)
-            print("[human] signs in own wallet (mock)")
+            print("[human] signs and sends it from their own wallet (mock)")
             raw = mock.confirmed_body(run["order_id"], run["payment_request_id"], float(run["pending_cost"]),
                                       cfg.currency)
             mock.post(raw, mock.signed_headers(raw, cfg.webhook_secret, "draft.confirmed"), cfg.port)
         else:
-            print("Open the pay link and sign in your own wallet. Waiting for draft.confirmed (Ctrl+C to stop).")
+            print("Open the pay link, then sign and send it from your own wallet. Waiting for draft.confirmed (Ctrl+C to stop).")
         if not runner.finished.wait(timeout=30 if cfg.mode == "mock" else None):
             print("timed out waiting for the webhook")
             return 1

@@ -15,12 +15,12 @@ This is an example. It is **not an official LangGraph integration**, and not a l
 1. The agent runs a task under a budget (demo: spent 4.20 of 5.00 USD).
 2. The next step costs 1.50 USD. 4.20 + 1.50 > 5.00, so the budget guard says "handoff" and the step does not run.
 3. The agent calls the send21 MCP tool `create_payment_request` (amount, payee address, memo, `orderId`, and a `declineNote` the pay page shows as "If you don't pay:"), gets back `id` and `payPath`, prints the pay link `https://send21.io` + `payPath`, and pauses (LangGraph `interrupt()`).
-4. A human opens the link and signs in their own wallet. send21 prepares the payment instructions; funds go straight from the payer's wallet to the receiver's wallet. send21 never holds keys or funds, never signs and never broadcasts.
+4. A human opens the link, then signs and sends it from their own wallet. send21 prepares the payment instructions; funds go straight from the payer's wallet to the receiver's wallet. send21 never holds keys or funds, never signs and never broadcasts.
 5. send21 sends an HMAC-signed `draft.confirmed` webhook. The receiver checks the signature, ignores repeated deliveries, matches `orderId` to the paused run and resumes it (`Command(resume=...)`). The cap is raised by the confirmed amount and the task completes.
 
 ### Why the cap holds
 
-The agent's send21 key has the `drafts:write` scope only. It can prepare a payment request. It cannot move funds, and nothing in this repo has signing code or private keys. The only way past the cap is a human signing in their own wallet.
+The agent's send21 key has the `drafts:write` scope only. It can prepare a payment request. It cannot move funds, and nothing in this repo has signing code or private keys. The only way past the cap is a human signing and sending it from their own wallet.
 
 ## Quickstart (mock mode, no network, no payments)
 
@@ -47,7 +47,7 @@ Live mode uses mainnet networks. Use a small amount. See "Unverified" below abou
 ## Webhook verification
 
 - Header `X-Send21-Signature-V2: t=<timestamp>,v1=<lowercase hex HMAC-SHA256 of "<timestamp>.<delivery id>.<raw body>">`, keyed with the endpoint signing secret, is checked first, on the raw bytes before parsing, in constant time. Deliveries older than 5 minutes are refused, so a copied delivery cannot be replayed.
-- The legacy `X-Send21-Signature: sha256=<lowercase hex HMAC-SHA256 of the raw body>` (no timestamp) is still sent for compatibility and is used only as a fallback when no V2 header is present.
+- The older body-only `X-Send21-Signature: sha256=<lowercase hex HMAC-SHA256 of the raw body>` (no timestamp) is no longer sent (since 26 November 2026). The verifier still accepts it as a fallback when no V2 header is present.
 - `X-Send21-Delivery` is stored; a repeated delivery returns 200 and does nothing.
 - Run status only moves forward, so late or out-of-order events cannot undo a resume.
 - `draft.confirmed` resumes. `draft.amount_mismatch` marks the run for human review and does not resume. `draft.seen` is logged only.

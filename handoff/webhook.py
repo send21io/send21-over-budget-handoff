@@ -4,8 +4,8 @@ Verified against github.com/send21io/send21-examples (webhook-receiver/verify.js
 - X-Send21-Signature-V2 (verify this one): t=<timestamp>,v1=<lowercase hex HMAC-SHA256 of
   "<timestamp>.<delivery id>.<raw body>", keyed with the signing secret>. The time and delivery id
   are signed too, so deliveries older than 5 minutes are refused and a copied delivery cannot be replayed.
-- X-Send21-Signature (legacy, still sent for compatibility): sha256=<lowercase hex HMAC-SHA256 of the
-  raw body only>. Used only as a fallback when no V2 header is present.
+- X-Send21-Signature (older body-only header, no longer sent since 26 November 2026): sha256=<lowercase hex HMAC-SHA256 of the
+  raw body only>. Still accepted as a fallback when no V2 header is present.
 - X-Send21-Event (event name), X-Send21-Delivery (delivery id, reused on retries),
   X-Send21-Timestamp (Unix seconds, same as t=)
 - any 2xx counts as delivered; deliveries can be retried and arrive out of order
